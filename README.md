@@ -466,6 +466,40 @@ kustomize edit set image backend=<ECR_REPO_URL>:<NEW_TAG_HERE>
 kustomize build | kubectl apply -f -
 ```
 
+## CI/CD Pipeline (GitHub Actions)
+
+The workflows in [`.github/workflows`](.github/workflows) implement the deliverables above:
+
+| Workflow | File | Trigger |
+| --- | --- | --- |
+| Frontend Continuous Integration | `frontend-ci.yaml` | `pull_request` to `main` (frontend paths) + manual |
+| Backend Continuous Integration | `backend-ci.yaml` | `pull_request` to `main` (backend paths) + manual |
+| Frontend Continuous Deployment | `frontend-cd.yaml` | `push` to `main` (frontend paths) + manual |
+| Backend Continuous Deployment | `backend-cd.yaml` | `push` to `main` (backend paths) + manual |
+
+Each CI workflow runs `lint` and `test` in parallel, then a `build` job that only runs once both succeed (`needs: [lint, test]`), and posts a PR comment if any job fails. Each CD workflow adds `build` (login to ECR, build/tag the image with the git SHA, push) and `deploy` (update kubeconfig, `kustomize edit set image`, `kustomize build | kubectl apply -f -`, verify rollout) jobs, gated the same way.
+
+### Required GitHub repository secrets
+
+Configure these under **Settings → Secrets and variables → Actions → Secrets** before the CD workflows can run (values come from the `github-action-user` IAM user created by the Terraform in `setup/terraform`, see [Step 4](#step-4-generate-aws-access-keys-for-github-actions) above):
+
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+
+No AWS credentials are hardcoded in any workflow file — they're only ever referenced via `secrets.*`.
+
+### Optional GitHub repository variable
+
+- `REACT_APP_MOVIE_API_URL` — under **Settings → Secrets and variables → Actions → Variables**. Once the backend is deployed and you have its LoadBalancer URL, set this so the frontend CD build bakes in the real backend URL instead of the `http://localhost:5000` default.
+
+### Fixed infra values assumed by the workflows
+
+These match the Terraform in `setup/terraform` and only need to change if you renamed resources:
+
+- AWS region: `us-east-1`
+- EKS cluster name: `cluster`
+- ECR repository names: `frontend`, `backend`
+
 ## License
 
 [License](LICENSE.md)
