@@ -115,24 +115,7 @@ As you work on the project, you won't need to create or initialize the repo agai
 
 Only complete these steps once you've finished your Continuous Integration pipelines for the frontend and backend applications. This section is meant to create a Kubernetes environment for you to deploy the applications to and verify the deployment step.
 
-First we need to prep the AWS account with the necessary infrastructure for deploying the frontend and backend applications. As the focus of this course is building the CI/CD pipelines, we won't be requiring you to setup all of the underlying AWS and Kubernetes infrastructure. This will be done for you with the provided Terraform and helper scripts. As there are costs associated with running this infrastucture, **REMEMBER** to destroy everything before stopping work. Everything can be recreated, and the pipeline work you'll be doing is all saved in this repository.
-
-### Create AWS infrastructure with Terraform
-
-1. Export your AWS credentials from the Cloud Gateway
-2. Use the commands below to run the Terraform and type `yes` after reviewing the expected changes
-
-```bash
-cd setup/terraform
-terraform apply
-```
-
-4. Take note of the Terraform outputs. You'll need these later as you work on the project. You can always retrieve these values later with this command
-
-```bash
-cd setup/terraform
-terraform output
-```
+First we need to prep the AWS account with the necessary infrastructure for deploying the frontend and backend applications: an EKS cluster and ECR repositories for the frontend and backend images. As there are costs associated with running this infrastructure, **REMEMBER** to tear it down before stopping work. Everything can be recreated, and the pipeline work you'll be doing is all saved in this repository.
 
 ### Generate AWS access keys for Github Actions
 
@@ -168,7 +151,6 @@ All of the tools below will be available in the workspace
 * [kubectl](https://kubernetes.io/docs/tasks/tools/) - Used to apply the kubernetes manifests
 * [pipenv](https://pipenv.pypa.io/en/latest/install/#pragmatic-installation-of-pipenv) - Used for mananging Python version and dependencies
 * [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) - Used for managing NodeJS versions
-* [tfswitch](https://tfswitch.warrensbox.com/Install/) Used for managing Terraform versions
 * [kustomize](https://kubectl.docs.kubernetes.io/installation/kustomize/) Used for building the Kubernetes manifests dynamically in the CI environment
 * [jq](https://stedolan.github.io/jq/download/) for parsing JSON more easily on the command line
 
@@ -481,7 +463,7 @@ Each CI workflow runs `lint` and `test` in parallel, then a `build` job that onl
 
 ### Required GitHub repository secrets
 
-Configure these under **Settings → Secrets and variables → Actions → Secrets** before the CD workflows can run (values come from the `github-action-user` IAM user created by the Terraform in `setup/terraform`, see [Step 4](#step-4-generate-aws-access-keys-for-github-actions) above):
+Configure these under **Settings → Secrets and variables → Actions → Secrets** before the CD workflows can run (values come from the `github-action-user` IAM user, see [Step 4](#step-4-generate-aws-access-keys-for-github-actions) above):
 
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
@@ -494,7 +476,7 @@ No AWS credentials are hardcoded in any workflow file — they're only ever refe
 
 ### Fixed infra values assumed by the workflows
 
-These match the Terraform in `setup/terraform` and only need to change if you renamed resources:
+These match the provisioned AWS infrastructure and only need to change if you renamed resources:
 
 - AWS region: `us-east-1`
 - EKS cluster name: `cluster`
