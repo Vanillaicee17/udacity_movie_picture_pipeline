@@ -1,5 +1,7 @@
 variable "k8s_version" {
-  default = "1.25"
+  # 1.25 (the repo's original default) is no longer supported by AWS EKS.
+  # 1.31 is the oldest version AWS currently supports; bump as needed.
+  default = "1.31"
 }
 
 variable "enable_private" {
