@@ -1,4 +1,4 @@
-// Trigger CD redeploy: REACT_APP_MOVIE_API_URL moved to repo variables
+// Trigger CI pipeline via pull request
 import React, { useState } from 'react';
 import MovieList from './components/MovieList';
 import MovieDetails from './components/MovieDetails';
