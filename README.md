@@ -4,7 +4,7 @@
 
 - **GitHub repository:** https://github.com/Vanillaicee17/udacity_movie_picture_pipeline (public, 4 workflows under [`.github/workflows`](.github/workflows): `frontend-ci.yaml`, `backend-ci.yaml`, `frontend-cd.yaml`, `backend-cd.yaml`, each with a successful run under the Actions tab)
 - **Frontend Service URL:** http://a83922639fbe44e1591ff8a032bb35cb-1942427615.us-east-1.elb.amazonaws.com
-- **Backend Service URL:** http://aeaa1d34cc7734b1ca4edb52c8a20dfb-1795019867.us-east-1.elb.amazonaws.com
+- **Backend Service URL:** http://aeaa1d34cc7734b1ca4edb52c8a20dfb-1795019867.us-east-1.elb.amazonaws.com/movies (the API only defines the `/movies` route, so the bare hostname returns a 404 — use this path)
 
 If the infrastructure has since been torn down (`terraform destroy`, run to avoid ongoing AWS charges), these URLs will no longer resolve — see the Actions tab for the last successful deploy run instead.
 
